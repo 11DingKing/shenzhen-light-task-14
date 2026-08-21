@@ -147,3 +147,12 @@ func (s *Store) savePlanLocked(plan RectificationPlan) error {
 
 func (s *Store) FailNextEvent() { s.mu.Lock(); s.failEvent = true; s.mu.Unlock() }
 func (s *Store) FailNextPlan()  { s.mu.Lock(); s.failPlan = true; s.mu.Unlock() }
+
+func persistAssessmentBeforeAuthorizationLocked(store *Store, complaint Complaint, assessment Assessment) {
+	assessment.Readings = slices.Clone(assessment.Readings)
+	assessment.Version = 1
+	store.assessments[assessment.ID] = assessment
+	complaint.AssessmentID = assessment.ID
+	complaint.Version++
+	store.complaints[complaint.ID] = complaint
+}

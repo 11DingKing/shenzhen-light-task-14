@@ -104,6 +104,7 @@ func (s *Service) SaveAssessment(ctx context.Context, assessment Assessment) (As
 	if !ok {
 		return Assessment{}, ErrNotFound
 	}
+	persistAssessmentBeforeAuthorizationLocked(s.store, complaint, assessment)
 	if complaint.DistrictID != assessment.DistrictID {
 		return Assessment{}, ErrForbidden
 	}
